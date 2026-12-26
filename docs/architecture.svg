@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300" role="img" aria-label="Debt Payoff Planner architecture diagram">
+  <rect width="920" height="300" fill="#f6f4ef"/>
+  <text x="24" y="36" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#16130e">Debt Payoff Planner — architecture</text>
+  <g font-family="system-ui,sans-serif" font-size="14" fill="#16130e">
+    <rect x="24" y="70" width="180" height="80" fill="#ffffff" stroke="#16130e" stroke-width="2"/>
+    <text x="40" y="102" font-weight="700">Planner UI</text>
+    <text x="40" y="124">React + TypeScript</text>
+    <text x="40" y="142">budget + strategy</text>
+    <rect x="264" y="70" width="200" height="80" fill="#ffffff" stroke="#16130e" stroke-width="2"/>
+    <text x="280" y="102" font-weight="700">POST /api/analyze</text>
+    <text x="280" y="124">Node.js REST API</text>
+    <text x="280" y="142">400 + field errors</text>
+    <rect x="524" y="70" width="200" height="80" fill="#16130e"/>
+    <text x="540" y="102" font-weight="700" fill="#f6f4ef">lib/debt.js</text>
+    <text x="540" y="124" fill="#f6f4ef">monthly simulation</text>
+    <text x="540" y="142" fill="#f6f4ef">avalanche · snowball</text>
+    <rect x="764" y="70" width="132" height="80" fill="#c8102e"/>
+    <text x="780" y="102" font-weight="700" fill="#ffffff">Results</text>
+    <text x="780" y="124" fill="#ffffff">payoff order</text>
+    <text x="780" y="142" fill="#ffffff">interest saved</text>
+    <rect x="264" y="190" width="200" height="70" fill="#ffffff" stroke="#16130e" stroke-width="2"/>
+    <text x="280" y="220" font-weight="700">Saved scenarios</text>
+    <text x="280" y="242">in-memory via REST</text>
+    <rect x="524" y="190" width="200" height="70" fill="#ffffff" stroke="#16130e" stroke-width="2"/>
+    <text x="540" y="220" font-weight="700">Compare + sensitivity</text>
+    <text x="540" y="242">baseline · +$50/100/200</text>
+  </g>
+  <g stroke="#16130e" stroke-width="2" fill="#16130e">
+    <line x1="204" y1="110" x2="256" y2="110"/><polygon points="264,110 252,104 252,116"/>
+    <line x1="464" y1="110" x2="516" y2="110"/><polygon points="524,110 512,104 512,116"/>
+    <line x1="724" y1="110" x2="756" y2="110"/><polygon points="764,110 752,104 752,116"/>
+    <line x1="624" y1="150" x2="624" y2="182"/><polygon points="624,190 618,178 630,178"/>
+    <line x1="114" y1="150" x2="114" y2="225"/><line x1="114" y1="225" x2="256" y2="225"/><polygon points="264,225 252,219 252,231"/>
+  </g>
+</svg>
