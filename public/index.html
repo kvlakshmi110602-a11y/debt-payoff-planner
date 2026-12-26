@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Debt Payoff Planner</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#f6f4ef;color:#16130e}
+  main{max-width:880px;margin:0 auto;padding:24px 16px 48px}
+  h1{font-size:2rem;margin:.2em 0}.accent{color:#c8102e}
+  form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;background:#fff;padding:18px;border:2px solid #16130e}
+  label{font-weight:600;display:block}input,select{width:100%;padding:9px;margin-top:5px;border:1px solid #555;font-size:1rem}
+  button{background:#c8102e;color:#fff;border:0;padding:12px 20px;font-size:1rem;font-weight:700;cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #16130e;outline-offset:2px}
+  table{border-collapse:collapse;width:100%;background:#fff;margin:12px 0}
+  th,td{border:1px solid #999;padding:8px;text-align:left}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+  .card{background:#16130e;color:#f6f4ef;padding:14px}.card b{font-size:1.35rem;display:block}
+  .error,.warning{color:#c8102e;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <p class="accent"><strong>Sample-data demo — illustrative debts, not real accounts or financial advice.</strong></p>
+  <h1>Debt Payoff <span class="accent">Planner</span></h1>
+  <p>Four sample debts ($14,400 total): a store card at 29.99% APR, a credit card at
+     24.99%, a personal loan at 11.5%, and a 0% medical bill. Pick a monthly budget and a
+     strategy — <strong>avalanche</strong> (highest APR first, least interest) or
+     <strong>snowball</strong> (smallest balance first, quick wins) — and see the payoff
+     order, total interest, and what minimums-only would cost.</p>
+
+  <form id="planner" aria-describedby="form-error">
+    <div><label for="budget">Monthly budget ($)</label><input id="budget" type="number" value="650" min="1" required></div>
+    <div><label for="strategy">Strategy</label>
+      <select id="strategy">
+        <option value="avalanche" selected>Avalanche — highest APR first</option>
+        <option value="snowball">Snowball — smallest balance first</option>
+      </select></div>
+    <div><button type="submit">Run plan</button></div>
+  </form>
+  <p id="form-error" class="error" role="alert"></p>
+  <section id="results" aria-live="polite"></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const money = (c) => "$" + Math.round(c / 100).toLocaleString("en-US");
+document.getElementById("planner").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("form-error").textContent = "";
+  const plan = { monthlyBudgetCents: Math.round(+$("budget").value * 100), strategy: $("strategy").value };
+  const res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(plan) });
+  const data = await res.json();
+  if (!res.ok) { $("form-error").textContent = Object.values(data.fields || { e: data.error }).join(" "); return; }
+  const a = data.analysis, r = a.result;
+  $("results").innerHTML = `
+    ${a.warnings.map(w => `<p class="warning" role="alert">${w}</p>`).join("")}
+    <div class="cards">
+      <div class="card">Debt-free in<b>${r.months === null ? "—" : r.months + " months"}</b>${a.strategy} · ${money(a.monthlyBudgetCents)}/month</div>
+      <div class="card">Total interest<b>${money(r.totalInterestCents)}</b>on ${money(a.totalBalanceCents)} of debt</div>
+      <div class="card">Vs minimums only<b>${a.savingsVsBaseline ? money(a.savingsVsBaseline.interestSavedCents) + " saved" : "—"}</b>${a.savingsVsBaseline ? a.savingsVsBaseline.monthsSaved + " months sooner" : ""}</div>
+      <div class="card">Extra payment<b>${money(a.extraCents)}/mo</b>above ${money(a.totalMinimumsCents)} minimums · ${a.weightedAprPct}% weighted APR</div>
+    </div>
+    <table><caption>Payoff order (${a.strategy})</caption>
+      <tr><th scope="col">Debt</th><th scope="col">Paid off</th><th scope="col">Interest paid</th></tr>
+      ${r.payoffOrder.map(d => `<tr><td>${d.name}</td><td>month ${d.paidOffMonth}</td><td>${money(d.interestPaidCents)}</td></tr>`).join("")}
+    </table>
+    <table><caption>Strategy comparison, same budget</caption>
+      <tr><th scope="col">Strategy</th><th scope="col">Months</th><th scope="col">Total interest</th></tr>
+      ${data.comparison.map(c => `<tr><td>${c.strategy}</td><td>${c.months === null ? "never (50-yr cap)" : c.months}</td><td>${money(c.totalInterestCents)}</td></tr>`).join("")}
+    </table>
+    <table><caption>What extra money does</caption>
+      <tr><th scope="col">Budget</th><th scope="col">Months</th><th scope="col">Total interest</th></tr>
+      ${data.sensitivity.map(s => `<tr><td>${money(s.monthlyBudgetCents)}/mo${s.extraCents ? " (+" + money(s.extraCents) + ")" : ""}</td><td>${s.months}</td><td>${money(s.totalInterestCents)}</td></tr>`).join("")}
+    </table>
+    <p>${a.disclaimer}</p>`;
+});
+</script>
+</body>
+</html>
